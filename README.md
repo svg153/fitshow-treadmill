@@ -25,13 +25,13 @@ Treadmill Data notifications.
   ignored when it stays at zero, step count estimated from distance and stride
   length when the device reports no real steps, `safety_key` blocking start.
 - In-memory simulator (`SimulatedTransport`) for tests and offline demos.
-- CLI with diagnostics (`scan`, `info`, `status`, `monitor`) and guarded
-  control commands.
+- CLI with diagnostics (`scan`, `info`, `status`, `monitor --json-file`) and
+  guarded control commands.
 
 ## Install
 
 ```bash
-pip install git+https://github.com/svg153/fitshow-treadmill@v0.1.0
+pip install git+https://github.com/svg153/fitshow-treadmill@v0.1.2
 ```
 
 Or install a wheel from the [releases](https://github.com/svg153/fitshow-treadmill/releases).
@@ -43,7 +43,7 @@ Or install a wheel from the [releases](https://github.com/svg153/fitshow-treadmi
 fitshow-treadmill scan --timeout 10
 fitshow-treadmill --address AA:BB:CC:DD:EE:FF info
 fitshow-treadmill --address AA:BB:CC:DD:EE:FF status
-fitshow-treadmill --address AA:BB:CC:DD:EE:FF monitor --seconds 30
+fitshow-treadmill --address AA:BB:CC:DD:EE:FF monitor --seconds 30 --json-file walking.jsonl
 
 # Offline demo (no Bluetooth hardware needed)
 fitshow-treadmill demo
@@ -71,8 +71,8 @@ async def main() -> None:
     try:
         print(client.state.speed_range, client.state.status)
         await client.start()
-        await asyncio.sleep(4)          # countdown, then belt moves
-        await client.set_speed(2.0)     # only while running (FitShow)
+        await asyncio.sleep(4)  # countdown, then belt moves
+        await client.set_speed(2.0)  # only while running (FitShow)
         await asyncio.sleep(10)
     finally:
         await client.stop()
@@ -116,11 +116,30 @@ Errors: `TreadmillError` (base), `NotConnectedError`, `NotRunningError`,
 - Steps are therefore estimated as `distance / stride_length` and flagged with
   `steps_source="estimated"`.
 
-The implementation is written from the public FTMS specification and from
-frames observed during interoperability testing. It does not copy code from
-GPL or unlicensed projects; thanks to the FitShow reverse-engineering work in
-the community (qdomyos-zwift, treadmill_hacs, WalkPad) for documenting the
-protocol semantics.
+## Prior art and credits
+
+This is a clean-room MIT implementation written from the public FTMS
+specification and from frames observed during interoperability testing. No
+code is copied from GPL or unlicensed projects.
+
+- [qdomyos-zwift](https://github.com/cagnulein/qdomyos-zwift) (GPL-3.0):
+  community FitShow knowledge, including status codes and the safety-key state
+  (`6`); reference only, no code included.
+- [dwyschka/treadmill_hacs](https://github.com/dwyschka/treadmill_hacs):
+  no license; early FitShow frame observations as background only, no code used.
+- [FloF317/ha-merach-treadmill](https://github.com/FloF317/ha-merach-treadmill)
+  (MIT): independent FitShow HA integration; protocol cross-check.
+- [mutonby/walkpad](https://github.com/mutonby/walkpad) (MIT): gamified
+  dashboard for KingSmith/FTMS; inspiration for the separate dashboard, not a
+  protocol source for FitShow.
+- [mcdax/hass-walkingpad](https://github.com/mcdax/hass-walkingpad) (MIT):
+  WalkingPad HA integration (FTMS/WiLink/Sperax); architecture reference.
+- [dudanov/hassio-ftms](https://github.com/dudanov/hassio-ftms) (Apache-2.0):
+  generic FTMS HA integration; FTMS standard reference.
+- [ph4r05/ph4-walkingpad](https://github.com/ph4r05/ph4-walkingpad) (MIT):
+  related KingSmith WiLink controller; different protocol. Idea for the CLI
+  JSON state log (`monitor --json-file`) is credited to its `--json-file`
+  recording option; implementation is original.
 
 ## Development
 

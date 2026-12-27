@@ -76,37 +76,49 @@ async def _monitor(args: argparse.Namespace) -> int:
         weight_kg=args.weight,
         stride_length_m=args.stride,
         transport=transport,
+        poll_interval=0.02 if args.simulate else 1.0,
     )
     last: dict[str, Any] = {}
 
-    def on_state(state: Any) -> None:
-        data = state.to_dict()
-        changed = {k: v for k, v in data.items() if last.get(k) != v}
-        if changed:
-            last.update(changed)
-            _print_state(data)
+    with contextlib.ExitStack() as stack:
+        sink = (
+            stack.enter_context(open(args.json_file, "a", encoding="utf-8"))
+            if args.json_file
+            else None
+        )
 
-    client.add_listener(on_state)
-    await client.connect()
-    if args.simulate:
-        await asyncio.sleep(0.05)
-        await client.start()
-        await asyncio.sleep(0.1)
-        await client.set_speed(2.0)
-        await asyncio.sleep(0.15)
-        await client.stop()
-        await asyncio.sleep(0.15)
-        return 0
-    try:
-        if args.seconds:
-            await asyncio.sleep(args.seconds)
-        else:
-            while True:
-                await asyncio.sleep(1)
-    except (KeyboardInterrupt, asyncio.CancelledError):
-        pass
-    finally:
-        await client.disconnect()
+        def on_state(state: Any) -> None:
+            data = state.to_dict()
+            if sink is not None:
+                sink.write(json.dumps({"ts": time.time(), **data}) + "\n")
+                sink.flush()
+            changed = {k: v for k, v in data.items() if last.get(k) != v}
+            if changed:
+                last.update(changed)
+                _print_state(data)
+
+        client.add_listener(on_state)
+        try:
+            await client.connect()
+            if args.simulate:
+                await asyncio.sleep(0.05)
+                await client.start()
+                await asyncio.sleep(0.1)
+                await client.set_speed(2.0)
+                await asyncio.sleep(0.15)
+                await client.stop()
+                await asyncio.sleep(0.15)
+                return 0
+            try:
+                if args.seconds:
+                    await asyncio.sleep(args.seconds)
+                else:
+                    while True:
+                        await asyncio.sleep(1)
+            except (KeyboardInterrupt, asyncio.CancelledError):
+                pass
+        finally:
+            await client.disconnect()
     return 0
 
 
@@ -228,6 +240,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_monitor = sub.add_parser("monitor", help="connect and stream state changes")
     p_monitor.add_argument("--seconds", type=float, default=0.0)
+    p_monitor.add_argument(
+        "--json-file",
+        help="append one JSON line per state update (timestamped diagnostic log)",
+    )
     p_monitor.set_defaults(func=_monitor)
 
     p_status = sub.add_parser("status", help="print the current state as JSON")

@@ -96,9 +96,11 @@ class TreadmillClient:
         if transport is None and target is None:
             raise ValueError("either target or transport is required")
         self.target = target
-        self.name = name or (
-            target if isinstance(target, str) else getattr(target, "name", None)
-        ) or "treadmill"
+        self.name = (
+            name
+            or (target if isinstance(target, str) else getattr(target, "name", None))
+            or "treadmill"
+        )
         self.weight_kg = weight_kg
         self.stride_length_m = stride_length_m
         self.poll_interval = poll_interval

@@ -145,9 +145,7 @@ class SimulatedTransport:
                 self.status = TreadmillStatus.PAUSED
                 self.speed_tenths = 0
         elif cmd == 0x50 and par == 0x02:  # speed range
-            self._fitshow(
-                bytes((0x50, 0x02, self.speed_bounds[1], self.speed_bounds[0]))
-            )
+            self._fitshow(bytes((0x50, 0x02, self.speed_bounds[1], self.speed_bounds[0])))
         elif cmd == 0x51:  # status query
             self._advance()
             self._send_status()
