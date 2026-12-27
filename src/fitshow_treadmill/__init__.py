@@ -1,6 +1,7 @@
 """Async Python library for FitShow / FTMS treadmills."""
 
 from .client import (
+    CommandRejectedError,
     CommandTimeoutError,
     NotConnectedError,
     NotRunningError,
@@ -11,6 +12,7 @@ from .models import TreadmillState, TreadmillStatus
 from .protocol import decode_frame, encode_frame
 
 __all__ = [
+    "CommandRejectedError",
     "CommandTimeoutError",
     "NotConnectedError",
     "NotRunningError",
@@ -22,4 +24,4 @@ __all__ = [
     "encode_frame",
 ]
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
