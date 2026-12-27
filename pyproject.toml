@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fitshow-treadmill"
-version = "0.1.1"
+version = "0.1.2"
 description = "Async Python library and CLI for FitShow/FTMS treadmills"
 readme = "README.md"
 requires-python = ">=3.11"

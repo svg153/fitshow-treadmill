@@ -108,6 +108,9 @@ def test_ftms_step_extension_packet() -> None:
     assert parse_treadmill_data(bytes.fromhex("0120000000")) == {"steps": 0}
     assert parse_treadmill_data(bytes.fromhex("0120e80300")) == {"steps": 1000}
     assert parse_treadmill_data(b"\x01") == {}
+    # truncated frames must be discarded, never raise IndexError/struct.error
+    assert parse_treadmill_data(bytes.fromhex("0400")) == {}
+    assert parse_treadmill_data(bytes.fromhex("0c00")) == {}
 
 
 def test_ftms_status_and_control_point() -> None:

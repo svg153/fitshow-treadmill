@@ -214,6 +214,8 @@ def parse_treadmill_data(data: bytes) -> dict[str, Any]:
         if has(1):
             result["average_speed_kmh"] = read("<H") / 100
         if has(2):
+            if len(data) < index + 3:
+                raise IndexError("truncated distance field")
             result["distance_m"] = float(data[index] | data[index + 1] << 8 | data[index + 2] << 16)
             index += 3
         if has(3):
@@ -241,7 +243,7 @@ def parse_treadmill_data(data: bytes) -> dict[str, Any]:
         if has(13) and len(data) >= index + 3:
             result["steps"] = int.from_bytes(data[index : index + 3], "little")
             index += 3
-    except struct.error:
+    except (struct.error, IndexError):
         pass
     return result
 
