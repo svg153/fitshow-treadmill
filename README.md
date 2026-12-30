@@ -157,3 +157,13 @@ hardware; protocol tests use real captured frames.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+[![CI](https://github.com/svg153/fitshow-treadmill/actions/workflows/ci.yml/badge.svg)](https://github.com/svg153/fitshow-treadmill/actions/workflows/ci.yml)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  C[CLI / library users] --> F[fitshow-treadmill]
+  F -->|BLE/FTMS| T[TP6 treadmill]
+```
